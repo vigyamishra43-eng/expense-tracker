@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Expense Tracker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="dashboard">
+
+    <header class="navbar">
+      <div class="logo">
+        <div class="icon-box"><i class="ph ph-wallet"></i></div>
+        Expense<span>Tracker</span>
+      </div>
+      
+      <div class="nav-tabs">
+        <div class="nav-tab active" data-section="dashboard"><i class="ph ph-gauge"></i> Dashboard</div>
+        <div class="nav-tab" data-section="expenses"><i class="ph ph-receipt"></i> Expenses</div>
+        <div class="nav-tab" data-section="analytics"><i class="ph ph-chart-line-up"></i> Analytics</div>
+        <div class="nav-tab" data-section="reports"><i class="ph ph-file-text"></i> Reports</div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- <div class="theme-toggle">
+          <i class="ph ph-moon active"></i>
+          <i class="ph ph-sun"></i>
+        </div>
+        <div class="user-profile">
+          <div class="avatar">G</div>
+          Guest <i class="ph ph-caret-down" style="color:var(--text-muted);font-size:0.8rem"></i>
+        </div> -->
+      </div>
+    </header>
+
+    <main class="main-content">
+      
+      <div class="header-section">
+        <div>
+          <h1>Dashboard Overview</h1>
+          <p>Keep track of your monthly spending habits.</p>
+        </div>
+        <!-- <button class="date-selector">
+          <i class="ph ph-calendar-blank"></i> April 2026 <i class="ph ph-caret-down"></i>
+        </button> -->
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-card total-spent">
+          <div class="icon-box-lg"><i class="ph ph-wallet"></i></div>
+          <div class="stat-details">
+            <p>Total Spent</p>
+            <h3 id="totalSpent">₹0</h3>
+            <div class="trend-badge green" id="trendTotal">
+              <i class="ph ph-arrow-up"></i> 0% <span>this week</span>
+            </div>
+          </div>
+          <div class="card-action-icon"><i class="ph ph-chart-line-up"></i></div>
+        </div>
+
+        <div class="stat-card budget-pred">
+          <div class="icon-box-lg"><i class="ph ph-shield-check"></i></div>
+          <div class="stat-details">
+            <p style="color:var(--text-main);opacity:0.9">Budget Prediction</p>
+            <h3 id="predictionBox" style="color:#22c55e;font-size:1.1rem;margin-top:4px">Calculating...</h3>
+            <div class="progress-container">
+              <span>Budget usage</span>
+              <div class="progress-bar">
+                <div class="progress-fill" id="budgetUsageFill" style="width:0%"></div>
+              </div>
+              <span id="budgetUsageText">0%</span>
+            </div>
+          </div>
+          <div class="card-action-icon" style="background:rgba(34,197,94,0.1)">
+            <i class="ph ph-trend-up"></i>
+          </div>
+        </div>
+
+        <div class="stat-card spend-alert">
+          <div class="icon-box-lg"><i class="ph ph-warning-circle"></i></div>
+          <div class="stat-details">
+            <p style="color:var(--text-main);opacity:0.9">Spending Alert</p>
+            <h3 id="alertBox" style="font-size:1.1rem;margin-top:4px">No alerts currently</h3>
+            <div class="trend-badge green" id="trendCount">
+              <i class="ph ph-arrow-up"></i> 0% <span>vs last week</span>
+            </div>
+          </div>
+          <div class="card-action-icon" style="background:rgba(239,68,68,0.2);color:#ef4444">
+            <i class="ph ph-bell"></i>
+          </div>
+        </div>
+      </section>
+
+      <section class="insights-grid">
+        <div class="insight-card">
+          <div class="insight-icon"><i class="ph ph-car"></i></div>
+          <div class="insight-info">
+            <p>Highest Category</p>
+            <h4 id="insightHighestCategory">—</h4>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-icon"><i class="ph ph-receipt"></i></div>
+          <div class="insight-info">
+            <p>Expenses Count</p>
+            <h4 id="insightCount">0</h4>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-icon"><i class="ph ph-currency-inr"></i></div>
+          <div class="insight-info">
+            <p>Average Expense</p>
+            <h4 id="insightAvg">₹0</h4>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="insight-icon"><i class="ph ph-chart-pie-slice"></i></div>
+          <div class="insight-info">
+            <p>Budget Usage</p>
+            <h4 id="insightBudgetUsage">0%</h4>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        
+        <div class="card form-card">
+          <div class="card-title">
+            <i class="ph ph-plus-circle" style="font-size:1.4rem"></i> Add New Expense
+          </div>
+
+          <form id="expenseForm" onsubmit="event.preventDefault(); addExpense();">
+            <div class="input-group">
+              <label>Title</label>
+              <div class="input-wrapper">
+                <i class="ph ph-tag input-icon-left"></i>
+                <input type="text" id="title" placeholder="e.g. Netflix Subscription" required>
+              </div>
+            </div>
+            
+            <div class="input-group">
+              <label>Amount (₹)</label>
+              <div class="input-wrapper">
+                <i class="ph ph-currency-inr input-icon-left"></i>
+                <input type="number" id="amount" placeholder="e.g. 500" required min="1">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Date</label>
+              <div class="input-wrapper">
+                <i class="ph ph-calendar-blank input-icon-left"></i>
+                <input type="date" id="expenseDate" placeholder="e.g. 25 Apr 2026">
+              </div>
+            </div>
+
+            <div class="hint-row">
+              Detected category: <span class="detected-badge" id="categoryHintBadge">Other</span>
+            </div>
+            
+            <button type="submit" class="btn-primary" id="submitBtn">
+              <i class="ph ph-plus"></i> Add Expense
+            </button>
+
+            <div id="formFeedback" class="form-feedback"></div>
+          </form>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-title">
+            <i class="ph ph-chart-pie-slice" style="color:var(--primary);font-size:1.4rem"></i> Spending by Category
+          </div>
+
+          <div class="chart-layout">
+            <div class="chart-canvas-wrapper">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="custom-legend" id="customLegend"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-header-row">
+          <div class="card-title" style="margin-bottom:0; font-size:1.2rem">
+            <i class="ph ph-clock-counter-clockwise"></i> Recent Expenses
+          </div>
+          <div class="budget-pill" id="monthlyBudgetLabel">Monthly Budget: ₹5,000</div>
+        </div>
+        
+        <table class="expense-table" id="expenseTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th style="text-align:center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenseList"></tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+    const INR = new Intl.NumberFormat("en-IN");
+    let categoryChartInstance = null;
+    let monthlyBudgetCache = 5000;
+
+    const CHART_COLORS = {
+      Food: "#ef4444",
+      Transport: "#3b82f6",
+      Entertainment: "#8b5cf6",
+      Shopping: "#22c55e",
+      Bills: "#f59e0b",
+      Other: "#94a3b8"
+    };
+
+    function formatMoney(value) {
+      if (!Number.isFinite(Number(value))) return "₹0";
+      return `₹${INR.format(value)}`;
+    }
+
+    function formatDateExact(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      if (isNaN(d)) return dateStr;
+
+      const day = d.getDate();
+      const month = d.toLocaleString("en-GB", { month: "short" });
+      const year = d.getFullYear();
+      const time = d.toLocaleString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+
+      return `${day} ${month} ${year}, ${time}`;
+    }
+
+    async function fetchJson(url, options) {
+      const res = await fetch(url, options);
+      let data = null;
+
+      try {
+        data = await res.json();
+      } catch {}
+
+      if (!res.ok) {
+        throw new Error((data && (data.message || data.error)) || "Request failed");
+      }
+
+      return data;
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      if (!stack) return;
+
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<div>${msg}</div>`;
+      stack.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function detectCategory(title) {
+      const text = String(title || "").toLowerCase();
+
+      if (text.match(/pizza|burger|food|cafe|tea|coffee/)) return "Food";
+      if (text.match(/uber|ola|metro|bus|train|petrol|cab/)) return "Transport";
+      if (text.match(/movie|netflix|game|concert/)) return "Entertainment";
+      if (text.match(/clothes|shoes|amazon|flipkart|myntra/)) return "Shopping";
+      if (text.match(/rent|electricity|water|wifi|recharge/)) return "Bills";
+
+      return "Other";
+    }
+
+    function pctChange(current, previous) {
+      if (previous <= 0 && current <= 0) return null;
+      if (previous <= 0) return 100;
+      return ((current - previous) / previous) * 100;
+    }
+
+    function showSection(sectionName) {
+      const stats = document.querySelector(".stats-grid");
+      const insights = document.querySelector(".insights-grid");
+      const contentGrid = document.querySelector(".content-grid");
+      const chartCard = document.querySelector(".chart-card");
+      const formCard = document.querySelector(".form-card");
+      const tableCard = document.querySelector(".table-card");
+
+      const setVisible = (el, visible) => {
+        if (!el) return;
+        el.style.display = visible ? "" : "none";
+      };
+
+      if (sectionName === "dashboard") {
+        setVisible(stats, true);
+        setVisible(insights, true);
+        setVisible(contentGrid, true);
+        setVisible(formCard, true);
+        setVisible(chartCard, true);
+        setVisible(tableCard, true);
+      } else if (sectionName === "expenses") {
+        setVisible(stats, false);
+        setVisible(insights, true);
+        setVisible(contentGrid, false);
+        setVisible(tableCard, false);
+      } else if (sectionName === "analytics") {
+        setVisible(stats, false);
+        setVisible(insights, false);
+        setVisible(contentGrid, true);
+        setVisible(formCard, false);
+        setVisible(chartCard, true);
+        setVisible(tableCard, false);
+      } else if (sectionName === "reports") {
+        setVisible(stats, false);
+        setVisible(insights, false);
+        setVisible(contentGrid, false);
+        setVisible(tableCard, true);
+      }
+
+      if (sectionName === "analytics" || sectionName === "dashboard") {
+        requestAnimationFrame(() => {
+          if (categoryChartInstance && typeof categoryChartInstance.resize === "function") {
+            categoryChartInstance.resize();
+          }
+        });
+      }
+    }
+
+    function setupNavbarSections() {
+      const tabs = Array.from(document.querySelectorAll(".nav-tab"));
+      if (tabs.length === 0) return;
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          const section = tab.getAttribute("data-section") || "dashboard";
+
+          tabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+
+          showSection(section);
+        });
+      });
+
+      showSection("dashboard");
+    }
+
+    async function init() {
+      setupNavbarSections();
+
+      const titleInput = document.getElementById("title");
+
+      if (titleInput) {
+        titleInput.addEventListener("input", () => {
+          document.getElementById("categoryHintBadge").innerText = detectCategory(titleInput.value);
+        });
+
+        document.getElementById("categoryHintBadge").innerText = detectCategory(titleInput.value);
+      }
+
+      Chart.defaults.color = "#f8fafc";
+      await loadData();
+    }
+
+    async function loadData() {
+      await Promise.all([
+        loadExpenses(),
+        loadAlerts(),
+        loadPrediction()
+      ]);
+    }
+
+    async function addExpense() {
+      const titleInput = document.getElementById("title");
+      const amountInput = document.getElementById("amount");
+      const dateInput = document.getElementById("expenseDate");
+      const btn = document.getElementById("submitBtn");
+      const feedback = document.getElementById("formFeedback");
+
+      const title = titleInput.value.trim();
+      const amount = Number(amountInput.value);
+      const date = dateInput.value.trim();
+
+      if (!title || amount <= 0) {
+        feedback.innerText = "Invalid title or amount.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="ph ph-spinner ph-spin"></i>`;
+      feedback.innerText = "";
+
+      try {
+        await fetchJson(`${API_BASE}/add-expense`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, amount, date })
+        });
+
+        titleInput.value = "";
+        amountInput.value = "";
+        dateInput.value = "";
+        document.getElementById("categoryHintBadge").innerText = "Other";
+
+        showToast("Expense added successfully");
+        await loadData();
+
+      } catch (err) {
+        feedback.innerText = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="ph ph-plus"></i> Add Expense`;
+      }
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm("Delete this expense?")) return;
+
+      try {
+        await fetchJson(`${API_BASE}/delete-expense/${id}`, {
+          method: "DELETE"
+        });
+
+        showToast("Deleted");
+        await loadData();
+
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function loadAlerts() {
+      try {
+        const data = await fetchJson(`${API_BASE}/alerts`);
+
+        document.getElementById("alertBox").innerText =
+          data.alert || data.message || "No alerts currently";
+
+        if (data.alert) {
+          document.getElementById("alertBox").style.color = "#ef4444";
+        } else {
+          document.getElementById("alertBox").style.color = "#f8fafc";
+        }
+
+      } catch (e) {}
+    }
+
+    async function loadPrediction() {
+      try {
+        const data = await fetchJson(`${API_BASE}/budget-predictor`);
+        const box = document.getElementById("predictionBox");
+
+        if (data.monthlyBudget) {
+          monthlyBudgetCache = data.monthlyBudget;
+          document.getElementById("monthlyBudgetLabel").innerText =
+            `Monthly Budget: ${formatMoney(data.monthlyBudget)}`;
+        }
+
+        box.innerText = data.message || "";
+
+        if (data.message && data.message.includes("Warning")) {
+          box.style.color = "#ef4444";
+        } else {
+          box.style.color = "#22c55e";
+        }
+
+        const budget = Number(data.monthlyBudget) || monthlyBudgetCache;
+        const spent = Number(data.totalSpent) || 0;
+        const pct = budget > 0 ? Math.min(100, Math.max(0, (spent / budget) * 100)) : 0;
+
+        document.getElementById("budgetUsageText").innerText = `${pct.toFixed(0)}%`;
+
+        const fill = document.getElementById("budgetUsageFill");
+        fill.style.width = `${pct}%`;
+
+        if (pct > 85) fill.style.background = "#ef4444";
+        else if (pct > 70) fill.style.background = "#f59e0b";
+        else fill.style.background = "#22c55e";
+
+      } catch (e) {}
+    }
+
+    async function loadExpenses() {
+      const list = document.getElementById("expenseList");
+      let data = [];
+
+      try {
+        data = await fetchJson(`${API_BASE}/expenses`);
+      } catch (e) {
+        return;
+      }
+
+      list.innerHTML = "";
+
+      let total = 0;
+
+      const catTotals = {
+        Food: 0,
+        Transport: 0,
+        Entertainment: 0,
+        Shopping: 0,
+        Bills: 0,
+        Other: 0
+      };
+
+      if (data.length === 0) {
+        list.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align:center;padding:3rem">
+              No expenses recorded yet.
+            </td>
+          </tr>
+        `;
+      } else {
+        [...data].sort((a, b) => new Date(b.date) - new Date(a.date)).forEach((ex, idx) => {
+          total += ex.amount;
+
+          if (catTotals[ex.category] !== undefined) {
+            catTotals[ex.category] += ex.amount;
+          } else {
+            catTotals.Other += ex.amount;
+          }
+
+          let catIcon = "ph-asterisk";
+
+          if (ex.category === "Food") catIcon = "ph-pizza";
+          if (ex.category === "Transport") catIcon = "ph-car";
+          if (ex.category === "Entertainment") catIcon = "ph-film-strip";
+          if (ex.category === "Shopping") catIcon = "ph-bag";
+          if (ex.category === "Bills") catIcon = "ph-receipt";
+
+          const tr = document.createElement("tr");
+
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>
+              <div class="title-cell">
+                <div class="cell-icon"><i class="ph ${catIcon}"></i></div>
+                ${ex.title}
+              </div>
+            </td>
+            <td>
+              <span class="badge-tag"><i class="ph ${catIcon}"></i> ${ex.category}</span>
+            </td>
+            <td class="amt-cell">${formatMoney(ex.amount)}</td>
+            <td class="date-cell">${formatDateExact(ex.date)}</td>
+            <td style="text-align:center">
+              <button class="btn-delete" onclick="deleteExpense('${ex._id}')">
+                <i class="ph ph-trash"></i>
+              </button>
+            </td>
+          `;
+
+          list.appendChild(tr);
+        });
+      }
+
+      document.getElementById("totalSpent").innerText = formatMoney(total);
+
+      updateInsights(data, catTotals, total);
+      updateChartAndLegend(catTotals, total);
+      updateTrending(data);
+    }
+
+    function updateInsights(data, catTotals, total) {
+      document.getElementById("insightCount").innerText = data.length;
+      document.getElementById("insightAvg").innerText =
+        formatMoney(data.length ? total / data.length : 0);
+
+      let highestCat = "—";
+      let hVal = 0;
+
+      for (const [k, v] of Object.entries(catTotals)) {
+        if (v > hVal) {
+          hVal = v;
+          highestCat = k;
+        }
+      }
+
+      document.getElementById("insightHighestCategory").innerText =
+        data.length ? highestCat : "—";
+
+      const pct = monthlyBudgetCache ? Math.min(100, (total / monthlyBudgetCache) * 100) : 0;
+      document.getElementById("insightBudgetUsage").innerText = `${pct.toFixed(0)}%`;
+    }
+
+    function updateTrending(data) {
+      const now = new Date();
+
+      const start7 = new Date(now);
+      start7.setDate(now.getDate() - 7);
+
+      const start14 = new Date(now);
+      start14.setDate(now.getDate() - 14);
+
+      let sumL7 = 0;
+      let sumP7 = 0;
+
+      for (const d of data) {
+        const t = new Date(d.date);
+
+        if (t >= start7) sumL7 += d.amount;
+        else if (t >= start14) sumP7 += d.amount;
+      }
+
+      const diff = pctChange(sumL7, sumP7);
+      const tt = document.getElementById("trendTotal");
+
+      if (diff === null) {
+        tt.innerHTML = `<i class="ph ph-minus"></i> 0% <span>this week</span>`;
+        tt.className = "trend-badge";
+      } else {
+        const up = diff >= 0;
+        tt.className = `trend-badge ${up ? "green" : ""}`;
+
+        if (!up) tt.style.color = "#ef4444";
+
+        tt.innerHTML =
+          `<i class="ph ph-arrow-${up ? "up" : "down"}"></i> ${Math.abs(diff).toFixed(0)}% <span>this week</span>`;
+      }
+    }
+
+    function updateChartAndLegend(catTotals, total) {
+      const keys = Object.keys(catTotals);
+      const vals = Object.values(catTotals);
+      const bg = keys.map(k => CHART_COLORS[k] || CHART_COLORS.Other);
+
+      const legCon = document.getElementById("customLegend");
+      legCon.innerHTML = "";
+
+      keys.forEach((k, idx) => {
+        const v = vals[idx];
+        const pct = total > 0 ? ((v / total) * 100).toFixed(0) : 0;
+
+        legCon.innerHTML += `
+          <div class="legend-item">
+            <div class="legend-color" style="background:${bg[idx]}"></div>
+            <div class="legend-label">${k}</div>
+            <div class="legend-amt">${formatMoney(v)}</div>
+            <div class="legend-pct">${pct}%</div>
+          </div>
+        `;
+      });
+
+      const ctx = document.getElementById("categoryChart").getContext("2d");
+
+      const dataCfg = {
+        labels: keys,
+        datasets: [{
+          data: vals,
+          backgroundColor: bg,
+          borderWidth: 2,
+          borderColor: "#121A33",
+          hoverOffset: 4
+        }]
+      };
+
+      if (categoryChartInstance) {
+        categoryChartInstance.data = dataCfg;
+        categoryChartInstance.options.plugins.centerText.text = `${formatMoney(total)}\nTotal`;
+        categoryChartInstance.update();
+      } else {
+        const centerPlugin = {
+          id: "centerText",
+          afterDraw(chart, a, opt) {
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+
+            const text = opt.text || "";
+            const [l1, l2] = text.split("\n");
+
+            const x = (chartArea.left + chartArea.right) / 2;
+            const y = (chartArea.top + chartArea.bottom) / 2;
+
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "700 16px Inter";
+            ctx.fillText(l1 || "", x, y - 6);
+
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "500 12px Inter";
+            ctx.fillText(l2 || "", x, y + 14);
+
+            ctx.restore();
+          }
+        };
+
+        Chart.register(centerPlugin);
+
+        categoryChartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: dataCfg,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "75%",
+            animation: { duration: 0 },
+            plugins: {
+              legend: { display: false },
+              centerText: { text: `${formatMoney(total)}\nTotal` },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${c.label}: ${formatMoney(c.raw)}`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
