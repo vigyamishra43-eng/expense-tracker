@@ -68,6 +68,13 @@ Base URL: `http://127.0.0.1:5000`
 
 - Open `index.html` using VS Code Live Server (or any simple static server).
 - The frontend calls the backend at `http://127.0.0.1:5000`.
+  ## Screenshots
+
+### Dashboard
+![Dashboard](assets/dashboard.png)
+
+### Expenses Table
+![Expenses](assets/table.png)
 
 ## How to Test Quickly
 
