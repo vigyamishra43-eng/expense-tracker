@@ -1,11 +1,11 @@
 # Student Expense Tracker (Full‑Stack)
 
-A beginner-friendly full‑stack project to track daily expenses with a clean dashboard UI and a Node.js + Express + MongoDB backend.
+It is a full‑stack project to track daily expenses with a clean dashboard UI and a Node.js + Express + MongoDB backend.
 
 ## Features
 
 - Add an expense (title + amount)
-- Auto-categorizes expenses (Food / Transport / Entertainment / Other)
+- Auto-categorizes expenses (Food | Transport | Entertainment | Other)
 - Recent expenses table (loads from database)
 - Delete an expense (updates UI instantly)
 - Total Spent card (updates dynamically)
@@ -73,7 +73,7 @@ Base URL: `http://127.0.0.1:5000`
 ### Dashboard Overview
 ![Dashboard](assets/Screenshot%202026-04-25%20114021.png)
 
-### Add Expense + Pie Chart
+### Add Expense 
 ![Add Expense](assets/Screenshot%202026-04-25%20114112.png)
 
 ### Expenses Table
@@ -92,7 +92,7 @@ Base URL: `http://127.0.0.1:5000`
   - Delete removes the expense and refreshes totals/chart
   - Alert and Budget Prediction cards update
 
-## Project Purpose (Interview-friendly)
+## Project Purpose 
 
 This project shows:
 
