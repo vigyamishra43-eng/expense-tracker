@@ -1,13 +1,18 @@
+
 const cors = require("cors");
 require("dotenv").config();
 
 const express = require("express");
 const mongoose = require("mongoose");
+const path = require("path");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Serve frontend files from the public folder
+app.use(express.static(path.join(__dirname, "public")));
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("DB connected"))
@@ -25,8 +30,9 @@ const expenseSchema = new mongoose.Schema({
 
 const Expense = mongoose.model("Expense", expenseSchema);
 
+// Serve the Expense Tracker dashboard
 app.get("/", (req, res) => {
-  res.send("server is running");
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 function getCategory(title) {
@@ -125,7 +131,7 @@ app.post("/add-expense", async (req, res) => {
     let expenseDate = new Date();
 
     if (rawDate && String(rawDate).trim() !== "") {
-      const parsedDate = new Date(rawDate +"T00:00:00");
+      const parsedDate = new Date(rawDate + "T00:00:00");
 
       if (!isNaN(parsedDate)) {
         expenseDate = parsedDate;
