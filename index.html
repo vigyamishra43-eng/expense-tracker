@@ -163,7 +163,7 @@
               <label>Date</label>
               <div class="input-wrapper">
                 <i class="ph ph-calendar-blank input-icon-left"></i>
-                <input type="date" id="expenseDate" placeholder="e.g. 25 Apr 2026">
+               <input type="date" id="expenseDate" required>
               </div>
             </div>
 
@@ -222,7 +222,7 @@
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
   <script>
-    const API_BASE = "http://127.0.0.1:5000";
+    const API_BASE = "http://127.0.0.1:5001";
     const INR = new Intl.NumberFormat("en-IN");
     let categoryChartInstance = null;
     let monthlyBudgetCache = 5000;
@@ -235,7 +235,14 @@
       Bills: "#f59e0b",
       Other: "#94a3b8"
     };
+function getTodayLocalDate() {
+  const today = new Date();
+  const offset = today.getTimezoneOffset();
 
+  return new Date(today.getTime() - offset * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
     function formatMoney(value) {
       if (!Number.isFinite(Number(value))) return "₹0";
       return `₹${INR.format(value)}`;
@@ -374,7 +381,11 @@
 
     async function init() {
       setupNavbarSections();
+      const dateInput = document.getElementById("expenseDate");
 
+if (dateInput) {
+  dateInput.value = getTodayLocalDate();
+}
       const titleInput = document.getElementById("title");
 
       if (titleInput) {
