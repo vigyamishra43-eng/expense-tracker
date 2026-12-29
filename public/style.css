@@ -866,3 +866,89 @@ input:focus {
     padding: 25px 20px;
   }
 }
+
+
+/* MOBILE DASHBOARD FIX: apply to the stylesheet actually loaded by public/index.html */
+@media (max-width: 700px) {
+  .main-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px 14px;
+  }
+
+  .content-grid,
+  .stats-grid,
+  .insights-grid,
+  .card,
+  .stat-card,
+  .insight-card,
+  .form-card,
+  .chart-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .chart-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .chart-canvas-wrapper {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-width: 0;
+  }
+
+  .chart-canvas-wrapper canvas,
+  #categoryChart {
+    width: min(260px, 100%) !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+  }
+
+  .custom-legend {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .legend-item {
+    min-width: 0;
+  }
+
+  .form-card form,
+  .form-card .input-wrapper,
+  .form-card input,
+  .btn-primary {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-card {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .expense-table {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 420px) {
+  .main-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .card,
+  .stat-card,
+  .insight-card {
+    padding: 18px;
+  }
+
+  .card-title {
+    font-size: 17px;
+  }
+}
