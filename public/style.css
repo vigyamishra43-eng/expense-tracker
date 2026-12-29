@@ -952,3 +952,27 @@ input:focus {
     font-size: 17px;
   }
 }
+
+
+/* Stabilize Chart.js canvas sizing on narrow screens */
+@media (max-width: 700px) {
+  .chart-canvas-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 260px;
+    min-height: 260px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .chart-canvas-wrapper canvas,
+  .chart-canvas-wrapper #categoryChart,
+  #categoryChart {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+}
